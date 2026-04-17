@@ -1,0 +1,24 @@
+[
+  {
+    "agency": "금융위원회",
+    "doc_type": "감독규정",
+    "title": "실손의료보험 표준약관 개정",
+    "url": "https://www.fsc.go.kr/no010101/detail/12345",
+    "published_date": "2026-01-15",
+    "enforcement_date": "2026-03-01",
+    "body_text": "실손의료보험 보장 범위 확대 및 자기부담금 조정에 관한 감독규정 개정안입니다.",
+    "relevance_score": 0.95,
+    "relevance_reason": "실손보험 보장 범위 변경에 직접 관련된 감독규정 개정안"
+  },
+  {
+    "agency": "금융감독원",
+    "doc_type": "행정지도",
+    "title": "GA 법인보험대리점 모집질서 개선 방안",
+    "url": "https://www.fss.or.kr/fss/bbs/detail/67890",
+    "published_date": "2025-12-20",
+    "enforcement_date": null,
+    "body_text": "GA(법인보험대리점) 모집 규제 강화 및 소비자 보호 방안 시행 지도.",
+    "relevance_score": 0.88,
+    "relevance_reason": "GA 모집 규제 강화에 직접 해당하는 행정지도"
+  }
+]

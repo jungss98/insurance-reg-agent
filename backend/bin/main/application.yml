@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: insurance-reg-agent-backend
+  mvc:
+    async:
+      request-timeout: 600000
+
+app:
+  python-service-url: ${PYTHON_SERVICE_URL:http://localhost:8000}
+  output-dir: ${OUTPUT_DIR:/output}
+  timeout:
+    crawl-ms: 600000
+    llm-ms: 180000
+
+logging:
+  level:
+    com.insureg: ${LOG_LEVEL:INFO}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

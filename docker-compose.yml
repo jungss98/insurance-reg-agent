@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  python-service:
+    build:
+      context: ./python-service
+      dockerfile: Dockerfile
+    container_name: insurance-python
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OUTPUT_DIR=/output
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - output-data:/output
+    networks:
+      - insurance-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: insurance-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - PYTHON_SERVICE_URL=http://python-service:8000
+      - OUTPUT_DIR=/output
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - output-data:/output
+    depends_on:
+      python-service:
+        condition: service_healthy
+    networks:
+      - insurance-net
+    restart: unless-stopped
+
+volumes:
+  output-data:
+    name: insurance-output
+
+networks:
+  insurance-net:
+    driver: bridge

@@ -1,0 +1,95 @@
+agencies:
+  fsc:
+    name: "금융위원회"
+    base_url: "https://www.fsc.go.kr"
+    list_url: "https://www.fsc.go.kr/no010101"
+    list_selector: "div.board-list-wrap li"
+    title_selector: "div.subject a"
+    date_selector: ""
+    detail_date_selector: "div.day span"
+    detail_selector: "div.board-view-wrap"
+    js_required: false
+    ssl_verify: false
+    request_delay: 1.5
+    date_format: "%Y-%m-%d"
+    doc_types:
+      - "법률"
+      - "시행령"
+      - "시행규칙"
+      - "감독규정"
+      - "행정지도"
+      - "비조치의견서"
+      - "법령해석"
+
+  fss:
+    name: "금융감독원"
+    base_url: "https://www.fss.or.kr"
+    list_url: "https://www.fss.or.kr/fss/bbs/B0000188/list.do?menuNo=200218"
+    list_selector: "table tbody tr"
+    title_selector: "td.title a"
+    date_selector: "td:nth-child(4)"
+    detail_selector: "div.board_view"
+    js_required: false
+    request_delay: 1.5
+    date_format: "%Y-%m-%d"
+    doc_types:
+      - "감독행정"
+      - "법령해석"
+      - "비조치의견서"
+      - "행정지도"
+
+  fsec:
+    name: "금융보안원"
+    base_url: "https://www.fsec.or.kr"
+    list_url: "https://www.fsec.or.kr/user/bbs/fsec/37/316/bbsList.do"
+    list_selector: "table.list_board tbody tr"
+    title_selector: "td.title a"
+    date_selector: "td.date"
+    detail_selector: "div.view_cont"
+    js_required: true
+    request_delay: 2.0
+    date_format: "%Y-%m-%d"
+    doc_types:
+      - "보안기준"
+      - "가이드라인"
+      - "안내서"
+
+  klia:
+    name: "생명보험협회"
+    base_url: "https://www.klia.or.kr"
+    list_url: "https://www.klia.or.kr/member/insurRegul/selfRegulNoti/list.do"
+    list_selector: "table tbody tr"
+    title_selector: "td.title a"
+    date_selector: "td:nth-child(5)"
+    detail_selector: "div.view"
+    js_required: true
+    request_delay: 1.5
+    date_format: "%Y-%m-%d"
+    doc_types:
+      - "자율규제"
+      - "협회규정"
+      - "가이드라인"
+
+  pipc:
+    name: "개인정보보호위원회"
+    base_url: "https://www.pipc.go.kr"
+    list_url: "https://www.pipc.go.kr/np/cop/bbs/selectBoardList.do?bbsId=BS074"
+    list_selector: "table.board tbody tr"
+    title_selector: "td.boardTitle a"
+    date_selector: "td:nth-child(4)"
+    detail_selector: "div.bbs_view"
+    js_required: false
+    request_delay: 1.5
+    date_format: "%Y-%m-%d"
+    doc_types:
+      - "개인정보보호법"
+      - "고시"
+      - "가이드라인"
+      - "표준안"
+
+crawl_settings:
+  months_lookback: 6
+  max_pages_per_agency: 5
+  requests_timeout: 30
+  playwright_timeout: 60
+  retry_count: 1

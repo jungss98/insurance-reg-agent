@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>보험 규제 모니터링 에이전트</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Malgun Gothic', sans-serif; background: #f4f6f9; color: #222; }
+
+    header {
+      background: #003366; color: white; padding: 16px 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    header h1 { font-size: 18px; }
+
+    .container { max-width: 900px; margin: 32px auto; padding: 0 16px; }
+
+    .card {
+      background: white; border-radius: 8px; padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px;
+    }
+    .card h2 { font-size: 16px; color: #003366; margin-bottom: 16px; }
+
+    .keyword-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .keyword-row input {
+      flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px;
+    }
+    .keyword-row input:focus { outline: none; border-color: #003366; }
+    .btn-add {
+      padding: 10px 16px; background: #e8edf5; border: 1px solid #b0bfd4;
+      border-radius: 6px; cursor: pointer; font-size: 14px; white-space: nowrap;
+    }
+    .btn-add:hover { background: #d0daea; }
+
+    .keyword-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .keyword-tag {
+      background: #e8edf5; border: 1px solid #b0bfd4; border-radius: 20px;
+      padding: 4px 12px; font-size: 13px; display: flex; align-items: center; gap: 6px;
+    }
+    .keyword-tag button {
+      background: none; border: none; cursor: pointer; font-size: 14px;
+      color: #666; line-height: 1;
+    }
+    .keyword-tag button:hover { color: #cc0000; }
+
+    .hint { font-size: 12px; color: #888; margin-bottom: 16px; }
+
+    .btn-primary {
+      padding: 12px 28px; background: #003366; color: white;
+      border: none; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: bold;
+    }
+    .btn-primary:hover { background: #004488; }
+    .btn-primary:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* 진행 상태 */
+    #progress-section { display: none; }
+    .steps { display: flex; gap: 0; margin-bottom: 24px; }
+    .step {
+      flex: 1; text-align: center; padding: 12px 8px; font-size: 12px;
+      border-top: 3px solid #ddd; color: #aaa; transition: all 0.3s;
+    }
+    .step.active { border-top-color: #003366; color: #003366; font-weight: bold; }
+    .step.done { border-top-color: #28a745; color: #28a745; }
+    .step-icon { font-size: 18px; margin-bottom: 4px; }
+
+    #status-message {
+      text-align: center; padding: 16px; background: #e8f0fe;
+      border-radius: 6px; color: #003366; font-size: 14px; margin-bottom: 16px;
+    }
+    #status-message.error { background: #fde8e8; color: #cc0000; }
+    #status-message.success { background: #e8f5e9; color: #1b7a34; }
+
+    /* 이력 */
+    #history-section table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    #history-section th {
+      background: #003366; color: white; padding: 10px 12px; text-align: left;
+    }
+    #history-section td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+    #history-section tr:hover td { background: #f0f4ff; }
+    .status-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;
+    }
+    .status-COMPLETED { background: #d4edda; color: #155724; }
+    .status-ESCALATION { background: #f8d7da; color: #721c24; }
+    .status-HIL_1_PENDING, .status-HIL_2_PENDING { background: #fff3cd; color: #856404; }
+    .status-default { background: #e2e3e5; color: #383d41; }
+    a.pdf-link { color: #003366; text-decoration: none; }
+    a.pdf-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>🏛️</div>
+  <h1>보험 규제 모니터링 에이전트</h1>
+</header>
+
+<div class="container">
+
+  <!-- 키워드 입력 -->
+  <div class="card">
+    <h2>규제 키워드 입력</h2>
+    <div class="keyword-row">
+      <input type="text" id="keyword-input"
+             placeholder="예: 실손보험 보장범위, GA 모집 규제" maxlength="200"
+             onkeydown="if(event.key==='Enter') addKeyword()">
+      <button class="btn-add" onclick="addKeyword()">+ 추가</button>
+    </div>
+    <div id="keyword-tags" class="keyword-tags"></div>
+    <p class="hint">키워드를 1~5개 입력하세요. Enter 또는 + 추가 버튼으로 추가합니다.</p>
+    <button class="btn-primary" onclick="startWorkflow()" id="btn-start">리포트 생성 시작</button>
+  </div>
+
+  <!-- 진행 상태 -->
+  <div class="card" id="progress-section">
+    <h2>진행 상태</h2>
+    <div class="steps">
+      <div class="step" id="step-1"><div class="step-icon">🔍</div>크롤링</div>
+      <div class="step" id="step-2"><div class="step-icon">🎯</div>관련성 선별</div>
+      <div class="step" id="step-3"><div class="step-icon">👤</div>소스 검토</div>
+      <div class="step" id="step-4"><div class="step-icon">✍️</div>요약 생성</div>
+      <div class="step" id="step-5"><div class="step-icon">📋</div>리포트 검토</div>
+      <div class="step" id="step-6"><div class="step-icon">📄</div>PDF 변환</div>
+    </div>
+    <div id="status-message">대기 중...</div>
+    <div id="hil-prompt" style="display:none; text-align:center; margin-top:12px;">
+      <a id="hil-link" href="#" class="btn-primary" style="text-decoration:none; display:inline-block;">
+        검토 화면으로 이동 →
+      </a>
+    </div>
+  </div>
+
+  <!-- 이력 -->
+  <div class="card" id="history-section">
+    <h2>리포트 이력</h2>
+    <div id="history-table-wrap">
+      <p style="color:#888; text-align:center; padding:16px;">이력 없음</p>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

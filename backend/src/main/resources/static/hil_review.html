@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>검토 화면 — 보험 규제 모니터링 에이전트</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Malgun Gothic', sans-serif; background: #f4f6f9; color: #222; }
+
+    header {
+      background: #003366; color: white; padding: 16px 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    header h1 { font-size: 18px; }
+    header .back { color: #adc8ff; text-decoration: none; font-size: 13px; margin-left: auto; }
+    header .back:hover { color: white; }
+
+    .container { max-width: 1000px; margin: 32px auto; padding: 0 16px; }
+
+    .card {
+      background: white; border-radius: 8px; padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px;
+    }
+    .card h2 { font-size: 16px; color: #003366; margin-bottom: 4px; }
+    .card .subtitle { font-size: 13px; color: #666; margin-bottom: 20px; }
+
+    /* HIL #1 */
+    .doc-list { list-style: none; }
+    .doc-item {
+      display: flex; align-items: flex-start; gap: 12px; padding: 12px;
+      border-bottom: 1px solid #eee; transition: background 0.15s;
+    }
+    .doc-item:hover { background: #f8f9ff; }
+    .doc-item input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; cursor: pointer; }
+    .doc-item label { flex: 1; cursor: pointer; }
+    .doc-title { font-size: 14px; font-weight: bold; color: #003366; }
+    .doc-meta { font-size: 12px; color: #777; margin-top: 4px; }
+    .doc-url { font-size: 11px; color: #0066cc; word-break: break-all; }
+    .doc-reason { font-size: 12px; color: #555; margin-top: 4px; font-style: italic; }
+    .relevance-score {
+      display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold;
+      margin-left: 6px;
+    }
+    .score-high { background: #d4edda; color: #155724; }
+    .score-mid { background: #fff3cd; color: #856404; }
+    .score-low { background: #f8d7da; color: #721c24; }
+
+    .select-controls { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn-text { background: none; border: 1px solid #ccc; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .btn-text:hover { background: #f0f0f0; }
+
+    /* HIL #2 */
+    .report-preview {
+      border: 1px solid #ddd; border-radius: 6px; padding: 20px;
+      max-height: 500px; overflow-y: auto; background: #fafafa;
+      font-size: 14px; line-height: 1.8;
+    }
+    .report-preview h1 { font-size: 20px; color: #003366; margin: 0 0 12px; border-bottom: 2px solid #003366; padding-bottom: 6px; }
+    .report-preview h2 { font-size: 16px; color: #004488; margin: 16px 0 8px; }
+    .report-preview h3 { font-size: 14px; color: #333; margin: 12px 0 6px; }
+    .report-preview p { margin-bottom: 8px; }
+    .report-preview a { color: #0066cc; }
+    .report-preview ul { margin-left: 20px; margin-bottom: 8px; }
+    .report-preview li { margin-bottom: 4px; }
+
+    .revision-box { margin-top: 16px; }
+    .revision-box label { font-size: 13px; color: #555; display: block; margin-bottom: 8px; }
+    .revision-box textarea {
+      width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;
+      font-size: 13px; resize: vertical; min-height: 80px;
+    }
+    .revision-box textarea:focus { outline: none; border-color: #003366; }
+    .revision-count { font-size: 12px; color: #888; margin-top: 4px; }
+
+    .action-row { display: flex; gap: 12px; margin-top: 20px; justify-content: flex-end; flex-wrap: wrap; }
+    .btn-approve {
+      padding: 12px 28px; background: #28a745; color: white;
+      border: none; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: bold;
+    }
+    .btn-approve:hover { background: #1e7e34; }
+    .btn-approve:disabled { background: #aaa; cursor: not-allowed; }
+    .btn-revise {
+      padding: 12px 24px; background: #ffc107; color: #222;
+      border: none; border-radius: 6px; cursor: pointer; font-size: 14px;
+    }
+    .btn-revise:hover { background: #e0a800; }
+    .btn-revise:disabled { background: #ccc; cursor: not-allowed; }
+
+    #feedback-msg {
+      padding: 12px 16px; border-radius: 6px; font-size: 14px; display: none;
+    }
+    #feedback-msg.info { background: #e8f0fe; color: #003366; }
+    #feedback-msg.error { background: #fde8e8; color: #cc0000; }
+    #feedback-msg.success { background: #e8f5e9; color: #1b7a34; }
+
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid #ccc; border-top-color: #003366;
+      border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 6px; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>🏛️</div>
+  <h1>보험 규제 모니터링 에이전트</h1>
+  <a href="/" class="back">← 메인으로</a>
+</header>
+
+<div class="container">
+  <div id="feedback-msg"></div>
+
+  <!-- HIL #1: 소스 검토 -->
+  <div id="hil1-section" class="card" style="display:none;">
+    <h2>Step 3 — 소스 검토</h2>
+    <p class="subtitle">수집된 규제 문서 목록입니다. 제외할 문서의 체크를 해제한 후 승인하세요.</p>
+    <div class="select-controls">
+      <button class="btn-text" onclick="selectAll(true)">전체 선택</button>
+      <button class="btn-text" onclick="selectAll(false)">전체 해제</button>
+      <span id="selected-count" style="font-size:12px; color:#555; line-height:2;"></span>
+    </div>
+    <ul id="doc-list" class="doc-list"></ul>
+    <div class="action-row">
+      <button class="btn-approve" onclick="approveHil1()" id="btn-hil1-approve">
+        승인 → 리포트 생성
+      </button>
+    </div>
+  </div>
+
+  <!-- HIL #2: 리포트 검토 -->
+  <div id="hil2-section" class="card" style="display:none;">
+    <h2>Step 5 — 리포트 검토</h2>
+    <p class="subtitle">생성된 리포트 초안입니다. 수정이 필요하면 요청 내용을 입력 후 재생성하세요. (최대 3회)</p>
+    <div id="report-preview" class="report-preview"></div>
+    <div class="revision-box">
+      <label for="revision-input">수정 요청 (선택 사항):</label>
+      <textarea id="revision-input" maxlength="500" placeholder="예: 금융위원회 항목을 더 자세히 써주세요"></textarea>
+      <div id="revision-count-msg" class="revision-count"></div>
+    </div>
+    <div class="action-row">
+      <button class="btn-revise" onclick="requestRevision()" id="btn-revise">재생성 요청</button>
+      <button class="btn-approve" onclick="approveHil2()" id="btn-hil2-approve">승인 → PDF 생성</button>
+    </div>
+  </div>
+
+  <!-- 완료 -->
+  <div id="complete-section" class="card" style="display:none;">
+    <h2>완료 🎉</h2>
+    <p style="margin-bottom:16px;">PDF 리포트가 생성되었습니다.</p>
+    <a id="pdf-download-link" href="#" class="btn-approve" style="text-decoration:none; display:inline-block;">
+      📄 PDF 다운로드
+    </a>
+    <a href="/" style="margin-left:16px; color:#003366;">← 메인으로</a>
+  </div>
+
+  <!-- 에스컬레이션 -->
+  <div id="escalation-section" class="card" style="display:none;">
+    <h2 style="color:#cc0000;">⚠️ 처리 오류</h2>
+    <p id="escalation-message" style="margin-bottom:16px;"></p>
+    <a href="/" class="btn-text">← 메인으로 돌아가서 재시도</a>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

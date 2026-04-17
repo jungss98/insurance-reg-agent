@@ -1,0 +1,21 @@
+agencies:
+  fsc:
+    name: "금융위원회"
+    base_url: "https://www.fsc.go.kr"
+    list_url: "https://www.fsc.go.kr/no010101"
+    list_selector: "ul.board_list li"
+    title_selector: "a.subject"
+    date_selector: "span.date"
+    detail_selector: "div.board_view_cont"
+    js_required: false
+    request_delay: 0
+    date_format: "%Y.%m.%d"
+    doc_types:
+      - "감독규정"
+
+crawl_settings:
+  months_lookback: 6
+  max_pages_per_agency: 5
+  requests_timeout: 30
+  playwright_timeout: 60
+  retry_count: 1
